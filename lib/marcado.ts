@@ -1,6 +1,7 @@
 /* Interfaz del estadio. La maneja public/estadio.js. */
 export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D del estadio. Arrastra para mover el mapa, usa la rueda para acercarte y el botón derecho para girar.\"></canvas>\n" +
   "\n" +
+  "<a id=\"cafe\" class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\" aria-label=\"Invítame a un café\" title=\"Invítame a un café\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\" fill=\"#fff\"/><path d=\"M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.2c-.9 1.200.9 2 0 3.300M12.500 3.200c-.9 1.200.9 2 0 3.300\"/></svg></a>\n" +
   "<section id=\"inicio\">\n" +
   "  <h1 id=\"iT\">Los Cármenes a vista de dron</h1>\n" +
   "  <p id=\"iP\">Vuela por el Nuevo Los Cármenes, míralo ampliado o móntalo a tu manera, pieza a pieza.</p>\n" +
@@ -20,7 +21,6 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "      <button id=\"publico\" aria-pressed=\"false\">Público en las gradas</button>\n" +
   "      <button class=\"ent\" hidden>Entrar con Google</button>\n" +
   "      <button id=\"info\">Datos y fuentes</button>\n" +
-  "      <a class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\">Invítame a un café</a>\n" +
   "    </div>\n" +
   "  </div>\n" +
   "  <div id=\"ficha\" aria-live=\"polite\"><h2 id=\"fT\"></h2><p id=\"fP\"></p></div>\n" +

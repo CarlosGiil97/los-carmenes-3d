@@ -4,9 +4,12 @@ import Link from "next/link";
 export const metadata: Metadata = { title: "Privacidad" };
 const responsable = process.env.NEXT_PUBLIC_RESPONSABLE, contacto = process.env.NEXT_PUBLIC_CONTACTO;
 
+const cafe = process.env.NEXT_PUBLIC_CAFE || "https://buymeacoffee.com/carlosgiil97";
+
 export default function Privacidad() {
   return (
     <main className="texto">
+      <a id="cafe" href={cafe} target="_blank" rel="noopener" aria-label="Invítame a un café" title="Invítame a un café"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.2c-.9 1.200.9 2 0 3.300M12.500 3.200c-.9 1.200.9 2 0 3.300"/></svg></a>
       <h1>Privacidad</h1>
       <p>Puedes usar toda la web sin cuenta. En ese caso, tus diseños se quedan en tu navegador y no nos llegan.</p>
       <h2>Si entras con Google</h2>

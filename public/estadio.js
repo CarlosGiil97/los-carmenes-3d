@@ -223,7 +223,6 @@ function pintaPor(n){const c=tPor.image,x=c.getContext('2d'),w=c.width,h=c.heigh
 /* ---------- césped, banquillos y porterías ---------- */
 /* paneles led: una sola textura para vallas y cintas, otra para los marcadores */
 const tLed=lienzo(1024,64,()=>{}),mLed=new T.MeshBasicMaterial({map:tLed,side:T.DoubleSide}),tMar=lienzo(512,190,()=>{});tLed.wrapS=T.RepeatWrapping;
-function led(L,x,y,z,ry){const g=new T.PlaneGeometry(L,.95),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*Math.round(L/7.6));const m=new T.Mesh(g,mLed);m.position.set(x,y,z);m.rotation.y=ry;S.add(m);toca(m,['l'])}
 function trama(x,w,h){x.fillStyle='rgba(0,0,0,.26)';for(let i=0;i<w;i+=4)x.fillRect(i,0,1,h);for(let i=0;i<h;i+=4)x.fillRect(0,i,w,1)}
 const ICO=['','🍺','☕','🍕','🥖','🍽️','🛒','👕','💇','🔧','🏗️','🏠','🚗','💻','🎵','⚽'];let nLed=2;
 function anchoLed(n){const w=n*512,c=tLed.image;nLed=n;tLed.repeat.x=1/n;tLed.offset.x=0;if(c.width!==w){c.width=w;tLed.dispose()}}
@@ -261,8 +260,14 @@ function pintaCampo(p,to){const x=tCam.image.getContext('2d'),w=1120,h=1638,k=14
  const base=new T.Mesh(new T.PlaneGeometry(100,140),M.turf);base.rotation.x=-q;base.position.y=.03;base.receiveShadow=true;S.add(base);
  const c=new T.Mesh(new T.PlaneGeometry(74,111.5),new T.MeshLambertMaterial({map:t}));const u=c.geometry.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,.5+(u.getX(i)-.5)*74/80,.5+(u.getY(i)-.5)*111.5/117);c.rotation.x=-q;c.position.y=.07;c.receiveShadow=true;S.add(c);toca(c,['f']);
  for(const s of[-1,1]){const g=new T.Group();g.position.set(0,.07,s*52.78);S.add(g);porteria(g,s);
-  caja(56,1.05,.15,M.negro,0,.55,s*55.9);led(56,0,.57,s*55.8,s>0?Math.PI:0)}
- caja(.15,1.05,92,M.negro,36.6,.55,0);led(92,36.5,.57,0,-q);
+  }
+ /* vallas: una sola cinta alrededor del campo, abierta solo ante los banquillos y el túnel */
+ {const X=36.5,Z0=55.8,r=4,ab=21.5,pt=[[-X,-ab]],esq=(cx,cz,a)=>{for(let i=0;i<=10;i++){const t=a+i/10*q;pt.push([cx+Math.cos(t)*r,cz+Math.sin(t)*r])}};
+  esq(-X+r,-Z0+r,Math.PI);esq(X-r,-Z0+r,-q);esq(X-r,Z0-r,0);esq(-X+r,Z0-r,q);pt.push([-X,ab]);
+  const nor=pt.map((_,i)=>{const a=pt[Math.max(0,i-1)],b=pt[Math.min(pt.length-1,i+1)],x=b[1]-a[1],z=a[0]-b[0],l=Math.hypot(x,z);return[x/l,z/l]}),lar=[0];for(let i=1;i<pt.length;i++)lar.push(lar[i-1]+Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]));
+  const L=lar[pt.length-1],n=Math.round(L/7.6),cinta=(perf,mat,uv)=>{const v=[],u=[],ix=[],m=perf.length;pt.forEach(([x,z],i)=>perf.forEach(([o,y],j)=>{v.push(x+nor[i][0]*o,y,z+nor[i][1]*o);u.push(lar[i]/L*n,j);if(i&&j){const k=i*m+j;ix.push(k-m-1,k-1,k,k-m-1,k,k-m)}}));const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,mat);S.add(o);return o};
+  toca(cinta([[0,.095],[0,1.045]],mLed,true),['l']);const mV=M.negro.clone();mV.side=T.DoubleSide;const d=cinta([[.02,.03],[.02,1.075],[.2,1.075],[.2,.03]],mV);d.castShadow=true;
+  for(const s of[-1,1])caja(.2,1.045,.06,M.negro,-X-.1,.553,s*ab)}
  for(const s of[-1,1]){caja(2,.25,12,M.rojoO,-37.6,2.5,s*13);caja(.15,2.2,12,M.cristal,-38.6,1.3,s*13);const l=[];for(let i=0;i<14;i++)l.push([-37.9,.1,s*13-5.6+i*.86,-q,1.25,0,0x222222]);inst(gAsiento,mAs,l,S,false)}
  caja(3,2.6,5,M.negro,-44,1.35,0);caja(4.5,.3,6,M.rojo,-43.4,2.8,0);for(const s of[-1,1]){caja(4.5,2.7,.3,M.rojo,-43.4,1.4,s*2.9);caja(3.4,.04,15,M.rojo,-36.7,.08,s*13)}caja(7,.04,5.6,M.rojo,-38.6,.08,0)}
 
@@ -708,7 +713,7 @@ addEventListener('hashchange',()=>{if(llega()&&modo==='editar')pintaEd()});
 $('hoy').onclick=()=>ponEst('hoy');$('amp').onclick=()=>ponEst('amp');$('mioB').onclick=()=>{const n=!mio;ponEst('mio');if(n)entrar('editar')};
 document.querySelectorAll('[data-luz]').forEach(b=>b.onclick=()=>luz(b.dataset.luz));
 /* apoyo: pon aquí tu dirección de Buy Me a Coffee y aparecerán los botones */
-const CAFE=CFG.cafe||'';if(CAFE)document.querySelectorAll('.cafe').forEach(e=>{e.hidden=false;if(e.tagName==='A')e.href=CAFE});
+const CAFE=CFG.cafe||'https://buymeacoffee.com/carlosgiil97';if(CAFE)document.querySelectorAll('.cafe').forEach(e=>{e.hidden=false;if(e.tagName==='A')e.href=CAFE});
 const abreMenu=v=>{$('menu').hidden=!v;$('mMenu').setAttribute('aria-expanded',v)};$('mMenu').onclick=()=>abreMenu($('menu').hidden);
 $('publico').onclick=()=>publico($('publico').getAttribute('aria-pressed')!=='true');
 $('info').onclick=()=>$('dlg').showModal();$('cerrar').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -860,7 +865,7 @@ function pasoGol(dt){const g=GOLES[GO.i];GO.dt=dt;const lento=GO.v<1&&GO.t<g.T+.
 }
 /* nombres sobre los protagonistas */
 function nombres(){const W=innerWidth,H=innerHeight,t=GO.t-GOLES[GO.i].T,cj=[];for(const j of GO.jug)if(j.e){j.f.g.getWorldPosition(vG);const d=vG.distanceTo(cam.position);vG.y+=2.15;vG.project(cam);let x=(vG.x*.5+.5)*W,y=(-vG.y*.5+.5)*H;const on=vG.z<1&&x>20&&x<W-20&&y>70&&y<H-20&&d<120&&!(t>1.2&&j!==GO.goleador);j.e.hidden=!on;if(on){for(const c of cj)if(Math.abs(c[0]-x)<78&&Math.abs(c[1]-y)<20)y=c[1]-21;cj.push([x,y]);j.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}}
-const DW=5.5;let modo='inicio',tramo=0,tt=0,marcha=false,ultima=-1,reloj=0;/* tramo i: viaje i-1→i y luego parada */
+const DW=4,RAP=.68;for(const p of PAR)p.s*=RAP;let modo='inicio',tramo=0,tt=0,marcha=false,ultima=-1,reloj=0;/* tramo i: viaje i-1→i y luego parada */
 const suave=x=>x*x*x*(x*(x*6-15)+10);
 $('paradas').innerHTML=PAR.map((p,i)=>`<button data-i="${i}" title="${p.t}" aria-label="${p.t}"></button>`).join('');
 const bot=[...$('paradas').children];bot.forEach(b=>b.onclick=()=>{ir(+b.dataset.i)});
