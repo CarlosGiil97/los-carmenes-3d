@@ -865,6 +865,41 @@ function pasoGol(dt){const g=GOLES[GO.i];GO.dt=dt;const lento=GO.v<1&&GO.t<g.T+.
 }
 /* nombres sobre los protagonistas */
 function nombres(){const W=innerWidth,H=innerHeight,t=GO.t-GOLES[GO.i].T,cj=[];for(const j of GO.jug)if(j.e){j.f.g.getWorldPosition(vG);const d=vG.distanceTo(cam.position);vG.y+=2.15;vG.project(cam);let x=(vG.x*.5+.5)*W,y=(-vG.y*.5+.5)*H;const on=vG.z<1&&x>20&&x<W-20&&y>70&&y<H-20&&d<120&&!(t>1.2&&j!==GO.goleador);j.e.hidden=!on;if(on){for(const c of cj)if(Math.abs(c[0]-x)<78&&Math.abs(c[1]-y)<20)y=c[1]-21;cj.push([x,y]);j.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}}
+/* ================= SONIDO =================
+   Todo se genera aquí: no hay grabaciones. Muchas voces sintéticas sumadas hacen el murmullo y el rugido; el viento es ruido filtrado. */
+function sintetiza(seg,juntas,rugido){const sr=22050,N=sr*seg|0,I=new Float32Array(N),D=new Float32Array(N),z=Math.random;let hay=0;
+ const VOC=[[730,1090],[530,1840],[570,840],[440,1020],[660,1720]];
+ while(hay<juntas*N){const dur=rugido?1.1+z()*2:.09+z()*.24,L=dur*sr|0,i0=z()*N|0,f0=(rugido?170+z()*250:95+z()*170),v=VOC[z()*(rugido?3:5)|0],pan=z(),am=.35+z()*.65,des=(z()-.4)*.5,res=[];hay+=L;
+  for(const[f,g]of[[v[0],1],[v[1],.55],[2600,rugido?.34:.16]]){const R=Math.exp(-Math.PI*(f*.09+45)/sr),w=2*Math.PI*f*(.92+z()*.16)/sr;res.push([2*R*Math.cos(w),-R*R,(1-R)*g*6,0,0])}
+  let ph=z(),an=0;for(let i=0;i<L;i++){const u=i/L;ph+=f0*(1+des*(rugido?Math.sin(u*2.4)*.7:u)+.012*Math.sin(i*.0016+i0))/sr;if(ph>=1)ph-=1;const p=ph<.45?Math.sin(ph/.45*Math.PI)**2:0,e=p-an+(z()-.5)*(rugido?.13:.05);an=p;let y=0;for(const q2 of res){const o=q2[0]*q2[3]+q2[1]*q2[4]+e*q2[2];q2[4]=q2[3];q2[3]=o;y+=o}
+   y*=am*Math.min(1,u*7,(1-u)*(rugido?2.5:4));const k=(i0+i)%N;I[k]+=y*(1-pan*.75);D[k]+=y*(.25+pan*.75)}}
+ if(rugido)for(let j=0;j<5;j++){const L=(.35+z()*.6)*sr|0,i0=z()*N|0,f=1900+z()*900;let ph=0;for(let i=0;i<L;i++){const u=i/L;ph+=(f+500*Math.sin(u*3.1))/sr;const y=Math.sin(ph*6.2832)*Math.sin(u*Math.PI)*.05*Math.sqrt(juntas)*.1,k=(i0+i)%N;I[k]+=y;D[k]+=y*.8}}
+ let e=0;for(let i=0;i<N;i++)e+=I[i]*I[i]+D[i]*D[i];e=.12/Math.sqrt(e/N/2);for(let i=0;i<N;i++){I[i]*=e;D[i]*=e}return[I,D]}
+/* se calcula en un proceso aparte para no parar la imagen; si el navegador no deja, aquí mismo */
+const voces=(ctx,...a)=>new Promise(si=>{const aqui=()=>setTimeout(()=>si(sintetiza(...a)),30);try{const u=URL.createObjectURL(new Blob(['onmessage=e=>postMessage(('+sintetiza+')(...e.data))'],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>{si(e.data);w.terminate();URL.revokeObjectURL(u)};w.onerror=()=>{w.terminate();aqui()};w.postMessage(a)}catch(e){aqui()}}).then(([I,D])=>{const b=ctx.createBuffer(2,I.length,22050);b.copyToChannel(I,0);b.copyToChannel(D,1);return b});
+function hazSonido(ctx){const m=ctx.createGain(),c=ctx.createDynamicsCompressor(),n={ctx,m};c.threshold.value=-14;c.ratio.value=5;m.gain.value=0;m.connect(c);c.connect(ctx.destination);
+ const pista=(buf,vel,fil)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.loop=true;s.playbackRate.value=vel;g.gain.value=0;let u=s;for(const[t,f,q3]of fil){const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q3;u.connect(b);u=b}u.connect(g);g.connect(m);s.start();return g};
+ n.mu=[];n.ru=[];const sr=22050,vb=ctx.createBuffer(2,sr*5,sr);for(let k=0;k<2;k++){const d=vb.getChannelData(k);let a=0;for(let i=0;i<d.length;i++){a=a*.985+(Math.random()-.5)*.12;d[i]=a}const F=sr/2|0;for(let i=0;i<F;i++){const w=i/F;d[d.length-F+i]=d[d.length-F+i]*(1-w)+d[i]*w}}
+ {const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();s.buffer=vb;s.loop=true;s.loopStart=.5;s.loopEnd=5;b.type='bandpass';b.frequency.value=420;b.Q.value=.6;l.frequency.value=.13;lg.gain.value=170;l.connect(lg);lg.connect(b.frequency);g.gain.value=0;s.connect(b);b.connect(g);g.connect(m);s.start();l.start();n.vi=g}
+ n.pon=(k,v,t=.4)=>{for(const g of[].concat(n[k]))g.gain.setTargetAtTime(v,ctx.currentTime,t)};
+ /* dos lecturas a distinta velocidad para que no se note la repetición; empieza el murmullo y luego llega el rugido */
+ n.listo=(async()=>{const mu=await voces(ctx,6,20,false);n.mu=[pista(mu,1,[['lowpass',2600,.4]]),pista(mu,.83,[['lowpass',1500,.4]])];const ru=await voces(ctx,5,24,true);n.ru=[pista(ru,1,[['lowpass',4800,.4]]),pista(ru,1.13,[['highpass',250,.4]])]})();return n}
+let sonD=null,sonOn=false,sonT=0,sonG=0;
+/* cuánto se oye cada cosa según dónde está la cámara y qué pasa en el campo */
+function nivelSon(){const p=cam.position,r=Math.hypot(p.x/1.0,p.z/1.25),den=Math.max(0,Math.min(1,(105-r)/45))*Math.max(.25,Math.min(1,(95-p.y)/55)),lej=Math.max(.07,Math.min(1,150/Math.max(150,Math.hypot(p.x,p.y,p.z)))*.3),gente=$('publico').getAttribute('aria-pressed')==='true'?1:.4;
+ let mu=(lej+(1-lej)*den)*gente*.45,ru=0,vi=Math.min(.55,.06+(1-den)*.26+vs/500);
+ if(modo==='gol'){const g=GOLES[GO.i],d=GO.t-g.T,e=uAf.f.value;ru=d<0?Math.max(0,1+d/2.6)**2*.32:e*1.15;if(!GO.on)ru*=.25;mu=.42;vi=.05}else if(modo==='inicio')mu*=.8;
+ return{mu,ru,vi}}
+function ajustaSon(){const a=performance.now();if(a-sonT<90)return;sonT=a;const n=nivelSon();sonD.pon('mu',n.mu);sonD.pon('ru',n.ru,n.ru>sonG?.09:.7);sonD.pon('vi',n.vi,.6);sonG=n.ru}
+let sonP=0;function golpeSon(){const c=sonD&&sonD.ctx;if(!c||c.state!=='running'||c.currentTime-sonP<.07)return;const t=sonP=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(46,t+.13);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);g.connect(sonD.m);o.start(t);o.stop(t+.26)}
+function ponSon(si,guarda){sonOn=si;$('son').setAttribute('aria-pressed',si);if(guarda)try{localStorage.setItem('lc-son',si?'1':'0')}catch(e){}
+ if(si){if(!sonD){const C=window.AudioContext||window.webkitAudioContext;if(!C){$('son').hidden=true;return}try{sonD=hazSonido(new C)}catch(e){$('son').hidden=true;return}}clearTimeout(ponSon.t);sonD.ctx.resume();sonD.m.gain.setTargetAtTime(.75,sonD.ctx.currentTime,.35)}
+ else if(sonD){sonD.m.gain.setTargetAtTime(0,sonD.ctx.currentTime,.08);clearTimeout(ponSon.t);ponSon.t=setTimeout(()=>sonOn||sonD.ctx.suspend(),500)}}
+$('son').onclick=()=>ponSon(!sonOn,true);
+/* si la última vez lo dejó puesto, vuelve con el primer toque: los navegadores no permiten antes */
+{let q4='';try{q4=localStorage.getItem('lc-son')}catch(e){}if(q4==='1'){const f=e=>{removeEventListener('click',f,true);if(!e.target.closest?.('#son')&&!sonOn)ponSon(true)};addEventListener('click',f,true)}}
+document.addEventListener('visibilitychange',()=>{if(sonD&&sonOn)document.hidden?sonD.ctx.suspend():sonD.ctx.resume()});
+
 const DW=4,RAP=.68;for(const p of PAR)p.s*=RAP;let modo='inicio',tramo=0,tt=0,marcha=false,ultima=-1,reloj=0;/* tramo i: viaje i-1→i y luego parada */
 const suave=x=>x*x*x*(x*(x*6-15)+10);
 $('paradas').innerHTML=PAR.map((p,i)=>`<button data-i="${i}" title="${p.t}" aria-label="${p.t}"></button>`).join('');
@@ -879,7 +914,7 @@ const e3=new T.Euler(0,0,0,'YXZ'),mx=new T.Matrix4,UP=new T.Vector3(0,1,0),qq=ne
 let tGi=0;const vert=matchMedia('(orientation:portrait) and (max-width:640px) and (pointer:coarse)'),quitaGiro=()=>{clearTimeout(tGi);$('giro').hidden=true};
 function avisaGiro(){let ya=quitaGiro.ya;try{ya=ya||sessionStorage.getItem('lc-giro')}catch(e){}if(ya||!vert.matches)return;quitaGiro.ya=1;try{sessionStorage.setItem('lc-giro','1')}catch(e){}$('giro').hidden=false;tGi=setTimeout(quitaGiro,8000)}
 vert.addEventListener('change',()=>vert.matches||quitaGiro());$('giro').querySelector('button').onclick=quitaGiro;
-let tAy=0;function entrar(m){if(m==='tour'||m==='gol')avisaGiro();else quitaGiro();const go=m==='gol';if(modo==='gol'&&!go)cierraGoles();if(m==='libre'&&modo!=='libre')aMapa();modo=m;$('hud').classList.toggle('ed',m==='editar');const l=m==='libre';$('inicio').classList.add('fuera');$('hud').classList.add('on');$('ficha').hidden=l;$('teclas').hidden=!l;clearTimeout(tAy);if(l)tAy=setTimeout(()=>$('teclas').hidden=true,7000);$('modo').textContent=l?'Recorrido':'Explorar';$('paradas').style.visibility=l?'hidden':'';$('play').hidden=l;const ed=m==='editar';$('ed').hidden=!ed;$('gol').hidden=!go;$('abajo').hidden=ed||go;$('ficha').hidden=l||ed||go;$('nav').hidden=go;$('mEst').hidden=$('tele').hidden=$('crear').hidden=$('goles').hidden=$('info').hidden=ed||go;$('publico').hidden=go;abreMenu(false);if(ed){marcha=false;const p=cam.position;orb.d=Math.max(60,p.length());orb.a=orT.a=Math.atan2(p.z,p.x);orb.e=Math.max(.1,Math.asin(Math.min(.98,p.y/orb.d)));orb.x=orb.z=0;orb.y=6;mira();pintaEd();talla();return}limpia(gSel);talla();if(go){rol=0;marcha=false;return}
+let tAy=0;function entrar(m){if(m==='tour'||m==='gol')avisaGiro();else quitaGiro();const go=m==='gol';if(modo==='gol'&&!go)cierraGoles();if(m==='libre'&&modo!=='libre')aMapa();modo=document.body.dataset.modo=m;$('hud').classList.toggle('ed',m==='editar');const l=m==='libre';$('inicio').classList.add('fuera');$('hud').classList.add('on');$('ficha').hidden=l;$('teclas').hidden=!l;clearTimeout(tAy);if(l)tAy=setTimeout(()=>$('teclas').hidden=true,7000);$('modo').textContent=l?'Recorrido':'Explorar';$('paradas').style.visibility=l?'hidden':'';$('play').hidden=l;const ed=m==='editar';$('ed').hidden=!ed;$('gol').hidden=!go;$('abajo').hidden=ed||go;$('ficha').hidden=l||ed||go;$('nav').hidden=go;$('mEst').hidden=$('tele').hidden=$('crear').hidden=$('goles').hidden=$('info').hidden=ed||go;$('publico').hidden=go;abreMenu(false);if(ed){marcha=false;const p=cam.position;orb.d=Math.max(60,p.length());orb.a=orT.a=Math.atan2(p.z,p.x);orb.e=Math.max(.1,Math.asin(Math.min(.98,p.y/orb.d)));orb.x=orb.z=0;orb.y=6;mira();pintaEd();talla();return}limpia(gSel);talla();if(go){rol=0;marcha=false;return}
  if(l){rol=0;marcha=false;talla();$('v').focus()}else{dy=dp=0;boton()}}
 $('goles').onclick=()=>abreGoles();$('gX').onclick=()=>{entrar('tour');corte=1;ficha(true)};
 $('gL').onchange=e=>{GO.on=true;ponGol(+e.target.value)};
@@ -927,7 +962,7 @@ const rebote=t=>t<.55?1-(t/.55)**2:t<.8?.09*(1-((t-.675)/.125)**2):t<1?.02*(1-((
 /* si el dispositivo va justo, baja la resolución */
 let fN=0,fT=0,fB=0;function mide(ms){if(ms>400||modo==='inicio')return;fN++;fT+=ms;if(fN<90)return;const m=fT/fN;fN=fT=0;if(m>34&&fB<2&&R.getPixelRatio()>.75){fB++;R.setPixelRatio(Math.max(.75,R.getPixelRatio()*.72));talla()}}
 function paso(dt){if(act&&!quieto){const tr=performance.now()/4000;if(act.lE===1)tLed.offset.x=(tLed.offset.x+dt*.14/nLed)%1;else tLed.offset.x=act.lE===3?((tr|0)%nLed+llano(Math.min(1,tr%1*7)))/nLed:0;mLed.color.setScalar((act.lE===2&&(performance.now()/700|0)&1?.18:1)*(luzK==='noche'?1.35:.95))}reloj+=quieto?0:dt;uAf.t.value=reloj;ant.copy(cam.position);fuegos(dt);
- for(let i=cae.length-1;i>=0;i--){const x=cae[i];x.t+=dt/.75;const y0=x.g.userData.y||0;x.g.position.y=y0+34*Math.max(0,rebote(x.t));if(x.t>=1){x.g.position.y=y0;cae.splice(i,1);R.shadowMap.needsUpdate=true}}
+ for(let i=cae.length-1;i>=0;i--){const x=cae[i];x.t+=dt/.75;const y0=x.g.userData.y||0;x.g.position.y=y0+34*Math.max(0,rebote(x.t));if(!x.p&&x.t>=.55){x.p=1;golpeSon()}if(x.t>=1){x.g.position.y=y0;cae.splice(i,1);R.shadowMap.needsUpdate=true}}
  if(modo==='gol')pasoGol(dt);
  if(mapa()){if(modo==='libre'){const f=(tec.KeyW||tec.ArrowUp?1:0)-(tec.KeyS||tec.ArrowDown?1:0),l=(tec.KeyD||tec.ArrowRight?1:0)-(tec.KeyA||tec.ArrowLeft?1:0),k=Math.max(12,orb.d*.7)*(tec.ShiftLeft||tec.ShiftRight?2.5:1)*dt,g=(tec.KeyE?1:0)-(tec.KeyQ?1:0),h=(tec.KeyR?1:0)-(tec.KeyF?1:0),c=Math.cos(orT.a),n=Math.sin(orT.a);
    if(f||l){orT.x+=(-c*f+n*l)*k;orT.z+=(-n*f-c*l)*k}if(g)orT.a+=g*dt*1.2;if(h)orT.e=Math.max(.02,Math.min(1.55,orT.e+h*dt*.8))}orbita(dt)}
@@ -940,6 +975,6 @@ function paso(dt){if(act&&!quieto){const tr=performance.now()/4000;if(act.lE===1
   e3.set(Math.max(-1.5,Math.min(1.5,e3.x+dp)),e3.y+dy,rol);cam.quaternion.setFromEuler(e3);cam.position.copy(pos);
   if(modo==='tour')bot.forEach((b,i)=>b.style.setProperty('--p',(i<tramo?100:i>tramo?0:Math.min(100,tt/(p.s+DW)*100))+'%'))}
  if(dt){vs+=(cam.position.distanceTo(ant)/dt*3.6-vs)*Math.min(1,dt*4);if((tTele+=dt)>.15){tTele=0;$('tAlt').textContent=Math.round(cam.position.y)+' m';$('tVel').textContent=Math.round(vs)+' km/h'}}
- R.render(S,cam);if(modo==='gol')nombres()}
+ if(sonD)ajustaSon();R.render(S,cam);if(modo==='gol')nombres()}
 luz('dia');if(llega()){$('iT').textContent='Te han pasado un estadio';$('iP').textContent=(mio.nom.trim()||'Un diseño propio')+'. Vuela por él o úsalo como punto de partida para el tuyo.'}else ponEst('hoy');talla();requestAnimationFrame(t=>{t0=t;paso(0);$('despegar').textContent='Despegar';$('despegar').disabled=$('crear0').disabled=false;requestAnimationFrame(cuadro)});
 new MutationObserver(talla).observe($('inicio'),{attributes:true});

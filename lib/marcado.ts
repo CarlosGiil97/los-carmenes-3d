@@ -2,6 +2,7 @@
 export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D del estadio. Arrastra para mover el mapa, usa la rueda para acercarte y el botón derecho para girar.\"></canvas>\n" +
   "\n" +
   "<a id=\"cafe\" class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\" aria-label=\"Invítame a un café\" title=\"Invítame a un café\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\" fill=\"#fff\"/><path d=\"M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.2c-.9 1.200.9 2 0 3.300M12.500 3.200c-.9 1.200.9 2 0 3.300\"/></svg></a>\n" +
+  "<button id=\"son\" aria-pressed=\"false\" aria-label=\"Sonido del estadio\" title=\"Sonido del estadio\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9.500h3.500L12 5.500v13l-4.500-4H4z\" fill=\"currentColor\"/><path class=\"no\" d=\"M16 9.500l5 5M21 9.500l-5 5\"/><path class=\"si\" d=\"M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400\"/></svg><span class=\"no\">Activar sonido</span><span class=\"si\">Con sonido</span></button>\n" +
   "<section id=\"inicio\">\n" +
   "  <h1 id=\"iT\">Los Cármenes a vista de dron</h1>\n" +
   "  <p id=\"iP\">Vuela por el Nuevo Los Cármenes, míralo ampliado o móntalo a tu manera, pieza a pieza.</p>\n" +
