@@ -23,6 +23,7 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "      <button id=\"info\">Datos y fuentes</button>\n" +
   "    </div>\n" +
   "  </div>\n" +
+  "  <div id=\"giro\" role=\"status\" hidden><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2\"/><path d=\"M11 18.500h2\"/></svg><span>Gira el móvil, se ve mejor<small>¿No gira? Quita el bloqueo de rotación.</small></span><button aria-label=\"Cerrar aviso\">×</button></div>\n" +
   "  <div id=\"ficha\" aria-live=\"polite\"><h2 id=\"fT\"></h2><p id=\"fP\"></p></div>\n" +
   "  <div id=\"teclas\" hidden><span class=\"rat\"><b>Arrastra</b> para moverte, <b>rueda</b> para acercarte, <b>botón derecho</b> para girar e inclinar.</span><span class=\"tac\"><b>Un dedo</b> mueve. <b>Dos dedos</b> acercan, giran e inclinan.</span></div>\n" +
   "  <div id=\"nav\" role=\"group\" aria-label=\"Controles del mapa\">\n" +
