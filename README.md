@@ -17,7 +17,9 @@ Next.js, funciona sin base de datos. Las cuentas con Google son opcionales. El d
 3. **Supabase:** en *Authentication → Providers → Google*, actívalo y pega el *Client ID* y el *Client Secret*. El secreto solo va ahí, nunca en el código.
 4. **Vercel:** añade las variables de `.env.example` y vuelve a desplegar.
 
-El botón de Buy Me a Coffee aparece al rellenar `NEXT_PUBLIC_CAFE`.
+El botón de Buy Me a Coffee lleva a buymeacoffee.com/carlosgiil97; `NEXT_PUBLIC_CAFE` lo cambia.
+
+**Visitas:** se activan en Vercel, en el proyecto, *Analytics → Enable*.
 
 ## En local
 
