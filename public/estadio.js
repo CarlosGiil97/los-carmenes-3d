@@ -701,19 +701,27 @@ function haceFoto(peq){const p=cam.position.clone(),r=cam.quaternion.clone(),pr=
  if(peq){c.width=256;c.height=144;x.imageSmoothingQuality='high';x.drawImage(R.domElement,0,0,256,144);deja();return c.toDataURL('image/jpeg',.72)}
  c.width=1200;c.height=675;x.drawImage(R.domElement,0,0,1200,675);x.fillStyle='#c4122f';x.fillRect(0,603,1200,72);x.fillStyle='#fff';x.textBaseline='middle';x.font='700 38px "Barlow Condensed",Arial Narrow,sans-serif';x.fillText(mio.nom.trim()||'MI ESTADIO',28,641,760);x.textAlign='right';x.font='600 24px Barlow,Arial,sans-serif';x.fillText('Los Cármenes a vista de dron',1172,641);
  deja();return c.toDataURL('image/jpeg',.88)}
-$('comp').onclick=()=>{archiva();mio.luz={dia:0,tarde:1,noche:2}[luzK];mio.gente=$('publico').getAttribute('aria-pressed')==='true'?1:0;guarda();foto=haceFoto();$('cF').src=foto;const u=enlace(),m='He montado mi propio Los Cármenes. Míralo:';$('cU').value=u;$('cW').href='https://wa.me/?text='+encodeURIComponent(m+' '+u);$('cX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(m)+'&url='+encodeURIComponent(u);$('cC').textContent='Copiar enlace';$('dCom').showModal()};
+$('comp').onclick=()=>{archiva();mio.luz={dia:0,tarde:1,noche:2}[luzK];mio.gente=$('publico').getAttribute('aria-pressed')==='true'?1:0;guarda();foto=haceFoto();$('cF').src=foto;delete $('bDuelo').dataset.ir;$('bDuelo').textContent='Presentarlo al duelo';const u=enlace(),m='He montado mi propio Los Cármenes. Míralo:';$('cU').value=u;$('cW').href='https://wa.me/?text='+encodeURIComponent(m+' '+u);$('cX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(m)+'&url='+encodeURIComponent(u);$('cC').textContent='Copiar enlace';$('dCom').showModal()};
 $('cC').onclick=async()=>{try{await navigator.clipboard.writeText($('cU').value);$('cC').textContent='Copiado'}catch(e){$('cU').focus();$('cU').select();$('cC').textContent='Selecciónalo y copia'}};
 $('gFoto').onclick=()=>{const a=document.createElement('a');a.href=foto;a.download='mi-estadio.jpg';a.click()};
 /* menú de compartir del móvil, con la foto si el teléfono lo admite */
 if(navigator.share){$('gMas').hidden=false;$('gMas').onclick=async()=>{const d={title:'Mi Los Cármenes',text:'He montado mi propio Los Cármenes. Míralo:',url:$('cU').value};try{const b=atob(foto.split(',')[1]),f=new File([Uint8Array.from(b,c=>c.charCodeAt(0))],'mi-estadio.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[f]}))d.files=[f]}catch(e){}try{await navigator.share(d)}catch(e){}}}
 $('cCer').onclick=()=>$('dCom').close();$('dCom').onclick=e=>{if(e.target===$('dCom'))$('dCom').close()};
 /* llegar con un diseño en el enlace */
-function llega(){const c=decodifica(location.pathname.startsWith('/e/')?location.pathname.slice(3):location.hash.slice(1));if(!c)return false;if(mio&&codifica(mio)!==codifica(c)){archiva();hist.push(codifica(mio));reha.length=0}mio=c;tocado=false;nomD='';deEnlace=true;ponEst('mio');return true}
+function llega(){let c=decodifica(location.pathname.startsWith('/e/')?location.pathname.slice(3):location.hash.slice(1));if(!c)return false;if(new URLSearchParams(location.search).has('duelo'))c=sinTextos(c);if(mio&&codifica(mio)!==codifica(c)){archiva();hist.push(codifica(mio));reha.length=0}mio=c;tocado=false;nomD='';deEnlace=true;ponEst('mio');return true}
 addEventListener('hashchange',()=>{if(llega()&&modo==='editar')pintaEd()});
 $('hoy').onclick=()=>ponEst('hoy');$('amp').onclick=()=>ponEst('amp');$('mioB').onclick=()=>{const n=!mio;ponEst('mio');if(n)entrar('editar')};
 document.querySelectorAll('[data-luz]').forEach(b=>b.onclick=()=>luz(b.dataset.luz));
 /* apoyo: pon aquí tu dirección de Buy Me a Coffee y aparecerán los botones */
 const CAFE=CFG.cafe||'https://buymeacoffee.com/carlosgiil97';if(CAFE)document.querySelectorAll('.cafe').forEach(e=>{e.hidden=false;if(e.tagName==='A')e.href=CAFE});
+$('cafe').onclick=()=>$('dCafe').showModal();$('cafX').onclick=$('cafN').onclick=()=>$('dCafe').close();$('dCafe').onclick=e=>{if(e.target===$('dCafe')||e.target.closest('a'))$('dCafe').close()};
+/* --- duelo de estadios: la página de votar es /duelo; aquí solo se presenta el diseño, sin nada escrito por nadie --- */
+const sinTextos=c=>{c=JSON.parse(JSON.stringify(c));c.tx={E:'',S:'',W:'',N:''};c.nom=c.led=c.mar='';c.anu=[];return c};
+if(CFG.duelo){document.querySelectorAll('.duelo').forEach(a=>a.hidden=false);$('alDuelo').hidden=false;
+ $('bDuelo').onclick=async()=>{const b=$('bDuelo'),t=$('tDuelo'),c=codifica(sinTextos(mio));if(b.dataset.ir){location.href='/duelo';return}b.disabled=true;b.textContent='Enviando…';
+  let r=null;try{r=await(await fetch(CFG.duelo.url+'/rest/v1/rpc/carmenes_presentar',{method:'POST',headers:{apikey:CFG.duelo.clave,'content-type':'application/json'},body:JSON.stringify({p_codigo:c})})).json()}catch(e){}
+  b.disabled=false;if(r?.ok){try{const l=JSON.parse(localStorage.getItem('lc-duelo')||'[]').filter(x=>x!==c);l.unshift(c);localStorage.setItem('lc-duelo',JSON.stringify(l.slice(0,40)))}catch(e){}b.dataset.ir=1;b.textContent='Ir a votar';t.textContent=r.nuevo?'Ya está dentro. En el duelo verás cómo le va.':'Ese estadio ya estaba en el duelo.'}
+  else{b.textContent='Presentarlo al duelo';t.textContent=r?.error==='limite'?'Has presentado muchos hoy. Prueba mañana.':r?.error==='cerrado'?'El duelo está parado ahora mismo.':'No se ha podido enviar. Mira tu conexión y prueba otra vez.'}}}
 const abreMenu=v=>{$('menu').hidden=!v;$('mMenu').setAttribute('aria-expanded',v)};$('mMenu').onclick=()=>abreMenu($('menu').hidden);
 $('publico').onclick=()=>publico($('publico').getAttribute('aria-pressed')!=='true');
 $('info').onclick=()=>$('dlg').showModal();$('cerrar').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -976,5 +984,5 @@ function paso(dt){if(act&&!quieto){const tr=performance.now()/4000;if(act.lE===1
   if(modo==='tour')bot.forEach((b,i)=>b.style.setProperty('--p',(i<tramo?100:i>tramo?0:Math.min(100,tt/(p.s+DW)*100))+'%'))}
  if(dt){vs+=(cam.position.distanceTo(ant)/dt*3.6-vs)*Math.min(1,dt*4);if((tTele+=dt)>.15){tTele=0;$('tAlt').textContent=Math.round(cam.position.y)+' m';$('tVel').textContent=Math.round(vs)+' km/h'}}
  if(sonD)ajustaSon();R.render(S,cam);if(modo==='gol')nombres()}
-luz('dia');if(llega()){$('iT').textContent='Te han pasado un estadio';$('iP').textContent=(mio.nom.trim()||'Un diseño propio')+'. Vuela por él o úsalo como punto de partida para el tuyo.'}else ponEst('hoy');talla();requestAnimationFrame(t=>{t0=t;paso(0);$('despegar').textContent='Despegar';$('despegar').disabled=$('crear0').disabled=false;requestAnimationFrame(cuadro)});
+luz('dia');if(llega()){$('iT').textContent='Te han pasado un estadio';$('iP').textContent=(mio.nom.trim()||'Un diseño propio')+'. Vuela por él o úsalo como punto de partida para el tuyo.'}else ponEst('hoy');talla();requestAnimationFrame(t=>{t0=t;paso(0);$('despegar').textContent='Despegar';$('despegar').disabled=$('crear0').disabled=false;requestAnimationFrame(cuadro);if(location.hash==='#monta')$('crear0').click()});
 new MutationObserver(talla).observe($('inicio'),{attributes:true});

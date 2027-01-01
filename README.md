@@ -34,3 +34,10 @@ El botón de Buy Me a Coffee lleva a buymeacoffee.com/carlosgiil97; `NEXT_PUBLIC
 - `lib/diseno.ts`: lee los enlaces en el servidor. Si cambias `codifica()` en `estadio.js`, cámbialo también aquí.
 
 La vista previa no muestra los textos que escribe la gente (letras, anuncios), para que nadie publique insultos con tu dominio en la imagen.
+
+## Duelo de estadios
+
+`/duelo` enfrenta diseños de dos en dos. Los datos están en el proyecto de Supabase **Vestuario**, en cuatro tablas `carmenes_*` a las que solo se entra por funciones. `supabase/duelo.sql` lo crea y `supabase/quitar-duelo.sql` lo borra entero.
+
+- Parar el duelo: `update carmenes_ajustes set abierto = false where id;`
+- Ocultar un diseño: `update carmenes_estadios set visible = false where codigo = 'e-…';`

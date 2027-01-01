@@ -1,12 +1,12 @@
 /* Interfaz del estadio. La maneja public/estadio.js. */
 export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D del estadio. Arrastra para mover el mapa, usa la rueda para acercarte y el botón derecho para girar.\"></canvas>\n" +
   "\n" +
-  "<a id=\"cafe\" class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\" aria-label=\"Invítame a un café\" title=\"Invítame a un café\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\" fill=\"#fff\"/><path d=\"M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.2c-.9 1.200.9 2 0 3.300M12.500 3.200c-.9 1.200.9 2 0 3.300\"/></svg></a>\n" +
+  "<button id=\"cafe\" aria-haspopup=\"dialog\" title=\"Apoya esta web\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\" fill=\"#fff\"/><path d=\"M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.2c-.9 1.200.9 2 0 3.300M12.500 3.200c-.9 1.200.9 2 0 3.300\"/></svg><span>Apoya la web</span></button>\n" +
   "<button id=\"son\" aria-pressed=\"false\" aria-label=\"Sonido del estadio\" title=\"Sonido del estadio\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9.500h3.500L12 5.500v13l-4.500-4H4z\" fill=\"currentColor\"/><path class=\"no\" d=\"M16 9.500l5 5M21 9.500l-5 5\"/><path class=\"si\" d=\"M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400\"/></svg><span class=\"no\">Activar sonido</span><span class=\"si\">Con sonido</span></button>\n" +
   "<section id=\"inicio\">\n" +
   "  <h1 id=\"iT\">Los Cármenes a vista de dron</h1>\n" +
   "  <p id=\"iP\">Vuela por el Nuevo Los Cármenes, míralo ampliado o móntalo a tu manera, pieza a pieza.</p>\n" +
-  "  <div class=\"b\"><button id=\"despegar\" disabled>Construyendo el estadio…</button><button id=\"crear0\" class=\"s\" disabled>Monta el tuyo</button></div>\n" +
+  "  <div class=\"b\"><button id=\"despegar\" disabled>Construyendo el estadio…</button><button id=\"crear0\" class=\"s\" disabled>Monta el tuyo</button><a class=\"duelo s\" href=\"/duelo\" hidden>Vota el mejor</a></div>\n" +
   "  <small>Recreación 3D no oficial, hecha con planos abiertos, fotos aéreas y los renders del proyecto. No es una copia exacta.</small>\n" +
   "</section>\n" +
   "\n" +
@@ -21,6 +21,7 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "      <div><b>Luz</b><div class=\"grupo\" role=\"group\" aria-label=\"Luz\"><button data-luz=\"dia\" aria-pressed=\"true\">Día</button><button data-luz=\"tarde\" aria-pressed=\"false\">Tarde</button><button data-luz=\"noche\" aria-pressed=\"false\">Noche</button></div></div>\n" +
   "      <button id=\"publico\" aria-pressed=\"false\">Público en las gradas</button>\n" +
   "      <button class=\"ent\" hidden>Entrar con Google</button>\n" +
+  "      <a class=\"duelo\" href=\"/duelo\" hidden>Duelo de estadios: vota</a>\n" +
   "      <button id=\"info\">Datos y fuentes</button>\n" +
   "    </div>\n" +
   "  </div>\n" +
@@ -54,12 +55,18 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "  <small>Recreación aproximada a partir de crónicas. La colocación de los demás, las equipaciones y la portería son orientativas. <span id=\"gU\"></span></small>\n" +
   "</section>\n" +
   "<div id=\"gNom\" aria-hidden=\"true\"></div>\n" +
+  "<dialog id=\"dCafe\" aria-labelledby=\"cafT\"><div class=\"x\"><button id=\"cafX\">Cerrar</button></div><div class=\"c\">\n" +
+  "  <h2 id=\"cafT\">¿Te ha gustado?</h2>\n" +
+  "  <p>Esta web es gratis y sin publicidad. La hago yo solo, en mis ratos libres.</p>\n" +
+  "  <p>Si quieres que siga creciendo, puedes dejarme una propina, como si me invitaras a un café. Se paga con tarjeta en Buy Me a Coffee, una web para apoyar proyectos como este.</p>\n" +
+  "  <div class=\"b\"><a class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\">Dejar una propina</a><button id=\"cafN\">Ahora no</button></div>\n" +
+  "</div></dialog>\n" +
   "<dialog id=\"dCom\" aria-labelledby=\"cT\"><div class=\"x\"><button id=\"cCer\">Cerrar</button></div><div class=\"c\">\n" +
   "  <h2 id=\"cT\">Comparte tu estadio</h2>\n" +
   "  <img id=\"cF\" alt=\"Vista aérea de tu estadio\">\n" +
   "  <label>El diseño va dentro del enlace<input id=\"cU\" readonly></label>\n" +
   "  <div class=\"b\"><button id=\"cC\">Copiar enlace</button><a id=\"cW\" target=\"_blank\" rel=\"noopener\">WhatsApp</a><a id=\"cX\" target=\"_blank\" rel=\"noopener\">X</a><button id=\"gFoto\">Guardar foto</button><button id=\"gMas\" hidden>Más…</button></div>\n" +
-  "  <p class=\"cafe\" hidden>¿Te gusta? <a class=\"cafe\" hidden target=\"_blank\" rel=\"noopener\">Invítame a un café</a></p>\n" +
+  "  <div id=\"alDuelo\" hidden><button id=\"bDuelo\">Presentarlo al duelo</button><p id=\"tDuelo\">La gente vota entre dos estadios y hay una clasificación. El tuyo sale sin nombre ni textos.</p></div>\n" +
   "</div></dialog>\n" +
   "\n" +
   "<dialog id=\"dEnt\" aria-labelledby=\"enT\"><div class=\"x\"><button id=\"entX\">Cerrar</button></div><div class=\"c\">\n" +

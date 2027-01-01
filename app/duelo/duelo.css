@@ -1,0 +1,31 @@
+body:has(.duelo-p){overflow:auto;background:#fff}
+.duelo-p{max-width:1000px;margin:0 auto;padding:10px 12px 40px}
+.duelo-p nav{height:44px;display:flex;align-items:center}
+.duelo-p nav a{color:#9c0d24;font-weight:600;text-decoration:none;padding:10px 4px}
+.duelo-p header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.duelo-p h1{font-size:clamp(30px,8.6vw,46px);color:var(--rojo);line-height:1}
+.duelo-p h2{font-size:24px;margin:20px 0 6px}
+.duelo-p button{min-height:44px}
+.pes{display:flex;gap:4px}.pes button:not([aria-pressed=true]){background:#f3e8ea}
+.ring{display:grid;gap:10px;position:relative}
+.lado{position:relative;border-radius:6px;overflow:hidden;background:#cfe2ee}
+.lado .voto{-webkit-tap-highlight-color:transparent;display:block;width:100%;padding:0;background:none;border-radius:6px}
+.lado img{display:block;width:100%;height:auto}
+.lado>a{position:absolute;right:8px;bottom:8px;min-height:40px;display:flex;align-items:center;padding:0 12px;border-radius:4px;background:#fffffff0;color:var(--tinta);font-weight:600;font-size:14px;text-decoration:none}
+.lado.si{outline:5px solid #ffd23f;outline-offset:-1px}.lado.no .voto{opacity:.45}
+.lado.vacio{aspect-ratio:2;background:#eef1f3}
+.dato{position:absolute;left:0;right:0;bottom:0;background:var(--tinta);color:#fff;padding:8px 12px;font-size:15px}
+.si .dato{background:var(--rojo)}.dato b{font:700 26px/1 "Barlow Condensed",sans-serif;margin-right:3px}
+.vs{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:1;width:44px;height:44px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;font:700 24px/1 "Barlow Condensed",sans-serif;box-shadow:0 0 0 4px #fff;padding-bottom:3px;pointer-events:none}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;color:var(--gris)}.pie button{background:#f3e8ea;padding:0 20px}
+.duelo-p ol{list-style:none;margin:0;padding:0}
+.duelo-p li{display:grid;grid-template-columns:30px minmax(110px,190px) 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3e6}
+.duelo-p li img{display:block;width:100%;height:auto;border-radius:4px}
+.pos{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--rojo);text-align:center}
+.duelo-p li b{display:block;font-size:17px}.duelo-p li small{font-size:14px;color:var(--gris)}
+.total{margin:0 0 6px;color:var(--gris)}.aviso{padding:16px;background:#f7f0f1;border-radius:6px}.aviso button{background:var(--tinta);color:#fff;margin-left:6px}
+.duelo-p aside{margin-top:22px;padding-top:16px;border-top:1px solid #e6dadd}.duelo-p aside p{margin:0 0 10px}
+.duelo-p aside div{display:flex;flex-wrap:wrap;gap:8px}
+.duelo-p aside a{display:flex;align-items:center;min-height:48px;padding:0 20px;border-radius:4px;background:var(--rojo);color:#fff;font-weight:600;text-decoration:none}
+.duelo-p aside button{min-height:48px;background:#f3e8ea;padding:0 20px}
+@media(min-width:760px){.ring{grid-template-columns:1fr 1fr}}
