@@ -6,7 +6,7 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "<section id=\"inicio\">\n" +
   "  <h1 id=\"iT\">Los Cármenes a vista de dron</h1>\n" +
   "  <p id=\"iP\">Vuela por el Nuevo Los Cármenes, míralo ampliado o móntalo a tu manera, pieza a pieza.</p>\n" +
-  "  <div class=\"b\"><button id=\"despegar\" disabled>Construyendo el estadio…</button><button id=\"crear0\" class=\"s\" disabled>Monta el tuyo</button><a class=\"duelo s\" href=\"/duelo\" hidden>Vota el mejor</a></div>\n" +
+  "  <div class=\"b\"><button id=\"bRec\" hidden>Hoy, derbi: mira el recibimiento</button><button id=\"despegar\" disabled>Construyendo el estadio…</button><button id=\"crear0\" class=\"s\" disabled>Monta el tuyo</button><a class=\"duelo s\" href=\"/duelo\" hidden>Vota el mejor</a></div>\n" +
   "  <small>Recreación 3D no oficial, hecha con planos abiertos, fotos aéreas y los renders del proyecto. No es una copia exacta.</small>\n" +
   "</section>\n" +
   "\n" +
@@ -21,6 +21,7 @@ export const marcado = "<canvas id=\"v\" tabindex=\"0\" aria-label=\"Vista 3D de
   "      <div><b>Luz</b><div class=\"grupo\" role=\"group\" aria-label=\"Luz\"><button data-luz=\"dia\" aria-pressed=\"true\">Día</button><button data-luz=\"tarde\" aria-pressed=\"false\">Tarde</button><button data-luz=\"noche\" aria-pressed=\"false\">Noche</button></div></div>\n" +
   "      <button id=\"publico\" aria-pressed=\"false\">Público en las gradas</button>\n" +
   "      <button class=\"ent\" hidden>Entrar con Google</button>\n" +
+  "      <button id=\"mRec\" hidden>Recibimiento de hoy</button>\n" +
   "      <a class=\"duelo\" href=\"/duelo\" hidden>Duelo de estadios: vota</a>\n" +
   "      <button id=\"info\">Datos y fuentes</button>\n" +
   "    </div>\n" +
